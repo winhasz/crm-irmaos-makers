@@ -208,6 +208,7 @@ dialog .actions{margin-top:16px}
 <style>.hide-values .home-money .card strong{filter:blur(9px);user-select:none}.hero .eye-btn.hero-eye{position:relative;z-index:1;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);margin-right:12px}.hero .eye-btn.hero-eye svg{color:#fff}</style>
 <style>.jfoot{margin-top:14px;grid-template-columns:40px 1fr 40px}.jfoot button:not(.arrow){justify-self:center}</style>
 <style>.calc-form .link-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.calc-form .link-row label{flex:1;min-width:220px}.calc-form .mw-link{color:#0f2a6b;background:rgba(29,78,216,.1);border:1px solid rgba(29,78,216,.25);margin-top:0;padding:11px 16px;height:fit-content}</style>
+<style>.ia-box{background:rgba(29,78,216,.06);border-radius:18px;padding:14px 16px;border:1px solid rgba(29,78,216,.12)}.ia-box textarea{width:100%}.ia-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="login" hidden><form>
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
@@ -774,12 +775,13 @@ const pageHero=(title,sub)=>'<div class="hero"><div><div class="eyebrow">Irmãos
 function renderPieces(){
  const data=loadLocal('makers-pieces',{})||{},items=data.items||[],d={rolo:90,hora:0.6,embalagem:1.5,multiplicador:2,...(data.defaults||{})};
  view.innerHTML=pageHero('Peças e preço','Calcule o custo de cada peça e cadastre as que forem produzidas.')+
-  '<section class="panel calc-card"><div class="calc-form">'+calcField('Peso da peça (g)','peso',30,'g')+calcField('Preço do rolo de 1 kg (R$)','rolo',d.rolo,'R$')+calcField('Tempo de impressão (horas)','tempo',1.5,'h')+calcField('Custo da hora: energia + desgaste (R$)','hora',d.hora,'R$')+calcField('Embalagem por peça (R$)','embalagem',d.embalagem,'R$')+calcField('Multiplicador de venda','mult',d.multiplicador,'×')+'<div class="full-field link-row"><label>Link do arquivo (atalho)<input id="calc-link" type="url" placeholder="https://makerworld.com/..."></label><a class="mw-link" href="https://makerworld.com/" target="_blank" rel="noopener">Buscar no MakerWorld ↗</a></div><label class="full-field">Especificações que deram certo<textarea id="calc-spec" rows="3" placeholder="Ex.: 0,2 mm · 15% de preenchimento · suportes em árvore · PLA"></textarea></label></div>'+
+  '<section class="panel calc-card"><div class="calc-form">'+calcField('Peso da peça (g)','peso',30,'g')+calcField('Preço do rolo de 1 kg (R$)','rolo',d.rolo,'R$')+calcField('Tempo de impressão (horas)','tempo',1.5,'h')+calcField('Custo da hora: energia + desgaste (R$)','hora',d.hora,'R$')+calcField('Embalagem por peça (R$)','embalagem',d.embalagem,'R$')+calcField('Multiplicador de venda','mult',d.multiplicador,'×')+'<div class="full-field link-row"><label>Link do arquivo (atalho)<input id="calc-link" type="url" placeholder="https://makerworld.com/..."></label><a class="mw-link" href="https://makerworld.com/" target="_blank" rel="noopener">Buscar no MakerWorld ↗</a></div><label class="full-field">Especificações que deram certo<textarea id="calc-spec" rows="3" placeholder="Ex.: 0,2 mm · 15% de preenchimento · suportes em árvore · PLA"></textarea></label><div class="full-field ia-box"><label>Texto da página do MakerWorld (cole a descrição)<textarea id="ia-texto" rows="4" placeholder="Copie a descrição e as informações de impressão da página e cole aqui"></textarea></label><div class="ia-row"><button type="button" id="ia-btn">✨ Preencher com IA</button><span id="ia-status" class="muted"></span></div></div></div>'+
   '<div class="calc-out"><span class="muted">Custo da peça</span><strong id="out-custo">—</strong><span class="muted">Preço sugerido</span><strong id="out-preco" class="big">—</strong><span class="muted" id="out-lucro"></span><button class="primary" id="cadastrar-peca" type="button">＋ Cadastrar esta peça</button><button class="ghost" id="calc-save" type="button">Salvar valores padrão</button></div></section>'+
   '<div class="sec-row"><h2 class="sec">Peças cadastradas</h2><input id="piece-search" type="search" class="piece-search" placeholder="Buscar por nome, material, impressora ou observação" aria-label="Consultar peças"></div><div class="pieces" id="pieces-list">'+(items.length?items.map(pieceRow).join(''):'<p class="muted">Nenhuma peça cadastrada ainda.</p>')+'</div>';
  const paint=()=>{const v=readCalc(),r=pieceCost(v);view.querySelector('#out-custo').textContent=money(r.custo);view.querySelector('#out-preco').textContent=money(r.preco);view.querySelector('#out-lucro').textContent='Lucro por peça: '+money(r.preco-r.custo)};
  view.querySelector('.calc-form').oninput=paint;paint();
  view.querySelector('#cadastrar-peca').onclick=()=>pieceForm(readCalc());
+ view.querySelector('#ia-btn').onclick=async()=>{const st=view.querySelector('#ia-status');const texto=view.querySelector('#ia-texto').value.trim();if(texto.length<20){st.textContent='Cole a descrição da página (pelo menos uma frase).';return}st.textContent='Consultando a IA…';try{const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Entre novamente no CRM.');const r=await fetch(SUPABASE_URL+'/functions/v1/resumir-peca',{method:'POST',headers:{apikey:SUPABASE_KEY,authorization:'Bearer '+session.access_token,'content-type':'application/json'},body:JSON.stringify({texto})});const j=await r.json();if(!r.ok)throw Error(j.error||'Erro ao usar a IA.');iaUltimo=j;if(j.peso_g!=null)view.querySelector('#calc-peso').value=j.peso_g;if(j.horas_impressao!=null)view.querySelector('#calc-tempo').value=j.horas_impressao;view.querySelector('.calc-form').dispatchEvent(new Event('input',{bubbles:true}));st.textContent='Pronto: '+(j.nome||'peça')+'. Confira e clique em Cadastrar esta peça.'}catch(err){st.textContent=err.message||'Não foi possível usar a IA.'}};
  view.querySelector('#calc-save').onclick=()=>{const v=readCalc();if(storeLocal('makers-pieces',{...data,defaults:{rolo:v.rolo,hora:v.hora,embalagem:v.embalagem,multiplicador:v.multiplicador}}))render()};
  view.querySelector('#pieces-list').onclick=e=>{const b=e.target.closest('[data-del-piece]');if(!b)return;if(!confirm('Excluir esta peça do catálogo?'))return;storeLocal('makers-pieces',{...data,items:items.filter(x=>x.id!==b.dataset.delPiece)});render()};
  const hydrate=async el=>{const path=el.dataset.img;if(!path)return;try{const blob=await (await object(path)).blob();const img=new Image();img.alt='';img.src=URL.createObjectURL(blob);el.replaceChildren(img)}catch{el.textContent='Imagem indisponível'}};
@@ -807,7 +809,7 @@ function pieceForm(v){
   if(m){nameInput.value=m[1].replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
  });
  const pre={link:document.querySelector('#calc-link')?.value.trim()||'',spec:document.querySelector('#calc-spec')?.value.trim()||''};
- linkInput.value=pre.link;modal.querySelector('[name="notes"]').value=pre.spec;
+ linkInput.value=pre.link;const ia=iaUltimo;if(ia?.nome)modal.querySelector('[name="name"]').value=ia.nome;modal.querySelector('[name="notes"]').value=[pre.spec,ia?.resumo,ia?.arquivo_stl?'Arquivo STL: '+ia.arquivo_stl:'',ia?.observacoes?'Configurações: '+ia.observacoes:''].filter(Boolean).join('\n\n');
  if(pre.link)linkInput.dispatchEvent(new Event('change'));
  modal.querySelector('#piece-form').onsubmit=async e=>{
   e.preventDefault();const f=e.target,err=modal.querySelector('#error'),data=Object.fromEntries(new FormData(f));
@@ -818,7 +820,7 @@ function pieceForm(v){
   const item={id,name,image,link,printer:(data.printer||'').trim(),material:(data.material||'').trim(),layer:(data.layer||'').trim(),infill:(data.infill||'').trim(),supports:(data.supports||'').trim(),notes:(data.notes||'').trim(),custo:roundMoney(c.custo),preco:roundMoney(c.preco),criado:today()};
   const atual=loadLocal('makers-pieces',{})||{};
   if(!storeLocal('makers-pieces',{...atual,items:[item,...(atual.items||[])]})){err.textContent='Falha ao salvar a peça.';return}
-  modal.close();render();
+  iaUltimo=null;modal.close();render();
  };
  modal.showModal();
 }
@@ -1002,6 +1004,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;const cd=e.target.closest('[data-card]');if(!cd)return;const o=orders.find(x=>x.id===cd.dataset.card);if(o)edit(o)});
 document.body.classList.toggle('hide-values',localStorage.getItem('crm-hide')==='1');
+let iaUltimo=null;
 const menuBtn=document.querySelector('#menu-toggle');
 if(localStorage.getItem('crm-menu')==='fechado')document.body.classList.add('collapsed');
 menuBtn.onclick=()=>{document.body.classList.toggle('collapsed');localStorage.setItem('crm-menu',document.body.classList.contains('collapsed')?'fechado':'aberto')};
