@@ -119,6 +119,27 @@ dialog::backdrop{background:rgba(20,40,90,.18);backdrop-filter:blur(3px)}
 @media(max-width:1000px){.hero .hero-owl{display:none}}
 @media(max-width:680px){aside{position:static;width:auto}main,body.collapsed main{margin-left:0}body.collapsed aside{width:auto}header.topbar{flex-wrap:wrap}.clock,.weather,.who{display:none}.gsearch{order:5;max-width:none;width:100%}.wrap{padding:16px}}
 </style>
+<style id="v3">
+dialog{border-radius:26px;padding:26px 28px;width:min(680px,94vw)}
+dialog .row h2{font-size:22px;letter-spacing:-.01em}
+dialog .form{gap:14px 16px}
+dialog .form label{font-size:13px;font-weight:600;color:var(--muted);gap:6px}
+dialog input,dialog select,dialog textarea{border-radius:14px;padding:11px 13px;font-size:15px;color:var(--ink)}
+dialog .items-box{background:rgba(29,78,216,.05);border-radius:18px;padding:14px 16px;border:1px solid rgba(29,78,216,.1)}
+dialog .items-box strong{color:var(--azul-escuro);display:block;margin-bottom:8px}
+dialog table.items{white-space:normal;margin-bottom:8px}
+dialog table.items th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;border:0}
+dialog table.items td{border:0;padding:6px 6px 6px 0}
+dialog .actions{margin-top:16px}
+.journey{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:6px 0 24px;position:relative}
+.journey::before{content:"";position:absolute;left:14px;right:14px;top:14px;height:3px;background:rgba(29,78,216,.15);border-radius:3px;z-index:0}
+.jstep{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.jstep .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid rgba(29,78,216,.25);color:var(--muted);font-weight:700;font-size:12px}
+.jstep.done .dot{background:var(--azul);border-color:var(--azul);color:#fff}
+.jstep.now .dot{background:linear-gradient(135deg,#1d4ed8,#0f2a6b);color:#fff;border-color:#fff;box-shadow:0 0 0 4px rgba(29,78,216,.25)}
+.jstep small{font-size:11px;color:var(--muted);line-height:1.2}
+.jstep.now small{color:var(--azul-escuro);font-weight:700}
+</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="login" hidden><form>
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
@@ -548,6 +569,7 @@ function edit(o, clientId, quote){
 const field=(label,name,type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(o?.[name]??(name==='date'?today():name==='due'?today(10):''))+'" '+extra+'></label>';
 const select=(label,name,values)=>'<label>'+label+'<select name="'+name+'">'+opts(values,o?.[name]??(name==='channel'?'Venda direta':undefined))+'</select></label>';
 modal.innerHTML='<div class="row"><h2>'+(o?'Editar pedido':'Novo Pedido')+'</h2><button type="button" data-close aria-label="Fechar">✕</button></div><form id="orderform"><div class="form">'+select('Canal','channel',channels)+'<label id="customer-field">Cliente cadastrado<select name="clientId"><option value="">Selecione um cliente</option>'+clients.map(c=>'<option value="'+c.id+'"'+(c.id===(o?.clientId??clientId)?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><small>Cadastre novos contatos na aba Clientes.</small></label>'+'<div class="full items-box"><strong>Produtos do pedido</strong><table class="items"><thead><tr><th>Qtd</th><th>Produto</th><th>Valor (R$)</th><th></th></tr></thead><tbody id="items-body"></tbody></table><button type="button" id="add-item">＋ Adicionar produto</button></div><input type="hidden" name="product"><input type="hidden" name="qty">'+field('Data da venda','date','date','required')+field('Prazo de postagem ou entrega','due','date')+field('Valor da venda (R$)','total','number','readonly min="0" step="0.01"')+field('Desconto (R$)','discount','number','min="0" step="0.01"')+field('Taxas de venda (R$)','fees','number','min="0" step="0.01"')+field('Custos diretos (R$)','cost','number','min="0" step="0.01"')+select('Etapa','status',stages)+select('Nota fiscal','nf',fiscal)+field('Número ou referência da NF','nfRef','text','maxlength="80"')+field('Endereço de envio','point','text','maxlength="100"')+'<label><span>Etiqueta de envio oficial</span><span><input name="official" type="checkbox" '+(o?.official?'checked':'')+'> Conferida</span></label></div><p class="muted">Registre aqui a NF emitida no seu emissor e a conferência da etiqueta obtida no canal.</p><p id="error" role="alert"></p><div class="actions"><button class="primary">Salvar pedido</button>'+(o?'<button type="button" data-label="'+o.id+'">Etiqueta interna</button>':'')+'</div></form>';
+if(o)modal.querySelector('.row').insertAdjacentHTML('afterend',journeyHTML(o));
 const orderForm=modal.querySelector('form');
 if(o){
  const remove=document.createElement('button');
@@ -790,6 +812,13 @@ cards([['Taxas de venda',money(s.fees),'No mês selecionado'],['Provisão de imp
 '<section class="panel stack"><h2>Margem por produto</h2><p class="muted">Receita menos taxas, custos diretos e provisão percentual, quando configurada. Despesas e tributos fixos entram no resultado do mês.</p>'+htmlTable(['Produto','Unidades','Vendas','Margem de contribuição','Margem %'],products.map(x=>[esc(x.name),x.qty,money(x.revenue),money(x.contribution),x.revenue>0?pct(100*x.contribution/x.revenue):'—']))+'</section><section class="panel"><h2>Custos e margem por pedido</h2><p class="muted">Detalhamento antes da provisão de impostos e despesas fixas.</p>'+table(period,true)+'</section>';
 }
 
+function journeyHTML(o){
+ const flow=['Na fila','Em impressão','Em acabamento','Pronto para coleta','Postado','Concluído'];
+ const cur=flow.indexOf(o.status);
+ const label=s=>s==='Postado'&&o.channel==='Venda direta'?'Entregue':s;
+ if(o.status==='Cancelado')return '<div class="journey"><p class="muted">Pedido cancelado.</p></div>';
+ return '<div class="journey" aria-label="Etapa do pedido">'+flow.map((s,i)=>'<div class="jstep '+(i<cur?'done':i===cur?'now':'')+'"><span class="dot">'+(i<cur?'✓':i+1)+'</span><small>'+esc(label(s))+'</small></div>').join('')+'</div>';
+}
 const EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 let ordersTab='lista';
 const tabsHTML=()=>'<div class="seg" role="tablist">'+[['lista','Lista'],['calendario','Calendário'],['atividades','Atividades']].map(([k,l])=>'<button type="button" data-tab="'+k+'" class="'+(ordersTab===k?'on':'')+'">'+l+'</button>').join('')+'</div>';
