@@ -140,6 +140,19 @@ dialog .actions{margin-top:16px}
 .jstep small{font-size:11px;color:var(--muted);line-height:1.2}
 .jstep.now small{color:var(--azul-escuro);font-weight:700}
 </style>
+<style id="v4">
+.sucesso{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(20,40,90,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.sucesso.on{opacity:1}
+.sucesso-card{background:rgba(255,255,255,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-radius:28px;padding:34px 40px;text-align:center;box-shadow:0 30px 80px rgba(10,30,90,.25);transform:scale(.9);transition:transform .45s cubic-bezier(.2,1.4,.4,1);max-width:90vw}
+.sucesso.on .sucesso-card{transform:scale(1)}
+.sucesso svg{width:84px;height:84px}
+.sucesso .ring{stroke:#1d4ed8;stroke-width:2;stroke-dasharray:151;stroke-dashoffset:151;animation:desenha .7s ease forwards}
+.sucesso .tick{stroke:#1d4ed8;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:desenha .45s .6s ease forwards}
+@keyframes desenha{to{stroke-dashoffset:0}}
+.sucesso h3{margin:14px 0 4px;color:#0f2a6b;font-size:20px}
+.sucesso p{margin:0;color:#5b6b8f}
+@media(prefers-reduced-motion:reduce){.sucesso .ring,.sucesso .tick{animation:none;stroke-dashoffset:0}}
+</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="login" hidden><form>
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
@@ -620,7 +633,7 @@ for(const k of ['qty','total','fees','cost'])data[k]=Number(data[k]);
 const applied=couponValid()&&toggle.checked;const gross=data.total,manual=Math.min(Number(data.discount)||0,gross),base=roundMoney(gross-manual);data.manualDiscount=manual;data.beforeCoupon=base;data.birthdayCoupon=applied;data.discountAmount=applied?roundMoney(base*0.10):0;data.total=roundMoney(base-data.discountAmount);data.items=itemsFrom();data.quoteId=quote?.id??o?.quoteId;
 const item={...data,material:specs.material,colorMode:specs.colorMode,colors:specs.colors,id:o?.id??idFor(),demo:o?.demo??false};
 if(!await orderPhoto.attach(item))return;
-if(save(o?orders.map(x=>x.id===o.id?item:x):[item,...orders])){modal.close();render();if(!o)orderNote(item.id)}};
+if(save(o?orders.map(x=>x.id===o.id?item:x):[item,...orders])){modal.close();render();if(!o)sucessoPedido(()=>orderNote(item.id))}};
 modal.showModal();
 }
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
@@ -664,6 +677,12 @@ function noteText(o){
   'Prazo de postagem/entrega: '+fmt(o.due),
   ...(o.point?['Endereço de envio: '+o.point]:[]),
   '','Pagamento via Pix:',pixKey()||'(informe a chave Pix abaixo)'].join('\n');
+}
+function sucessoPedido(depois){
+ const el=document.createElement('div');el.className='sucesso';el.setAttribute('role','status');
+ el.innerHTML='<div class="sucesso-card"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ring" cx="26" cy="26" r="24"/><path class="tick" d="M14 27 l8 8 l16 -18"/></svg><h3>Seu pedido foi cadastrado com sucesso</h3><p>Já vamos abrir a nota para enviar.</p></div>';
+ document.body.append(el);requestAnimationFrame(()=>el.classList.add('on'));
+ setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.remove();depois()},350)},2200);
 }
 function orderNote(id){
  const o=orders.find(x=>x.id===id);if(!o)return;
