@@ -200,6 +200,7 @@ dialog .actions{margin-top:16px}
 .pr-price .big{font-size:18px}
 @media(max-width:700px){.piece-row{grid-template-columns:70px 1fr auto}.pr-img{width:70px;height:70px}.pr-price{text-align:left}.pr-act{grid-column:1/-1}}
 </style>
+<style>.mw-link{display:inline-flex;align-items:center;margin-top:12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-weight:600;text-decoration:none}.calc-out .mw-link{color:#fff}</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="login" hidden><form>
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
@@ -766,7 +767,7 @@ function renderPieces(){
  const data=loadLocal('makers-pieces',{})||{},items=data.items||[],d={rolo:90,hora:0.6,embalagem:1.5,multiplicador:2,...(data.defaults||{})};
  view.innerHTML=pageHero('Peças e preço','Calcule o custo de cada peça e cadastre as que forem produzidas.')+
   '<section class="panel calc-card"><div class="calc-form">'+calcField('Peso da peça (g)','peso',30,'g')+calcField('Preço do rolo de 1 kg (R$)','rolo',d.rolo,'R$')+calcField('Tempo de impressão (horas)','tempo',1.5,'h')+calcField('Custo da hora: energia + desgaste (R$)','hora',d.hora,'R$')+calcField('Embalagem por peça (R$)','embalagem',d.embalagem,'R$')+calcField('Multiplicador de venda','mult',d.multiplicador,'×')+'</div>'+
-  '<div class="calc-out"><span class="muted">Custo da peça</span><strong id="out-custo">—</strong><span class="muted">Preço sugerido</span><strong id="out-preco" class="big">—</strong><span class="muted" id="out-lucro"></span><button class="primary" id="cadastrar-peca" type="button">＋ Cadastrar esta peça</button><button class="ghost" id="calc-save" type="button">Salvar valores padrão</button></div></section>'+
+  '<div class="calc-out"><span class="muted">Custo da peça</span><strong id="out-custo">—</strong><span class="muted">Preço sugerido</span><strong id="out-preco" class="big">—</strong><span class="muted" id="out-lucro"></span><button class="primary" id="cadastrar-peca" type="button">＋ Cadastrar esta peça</button><a class="mw-link" href="https://makerworld.com/" target="_blank" rel="noopener">Buscar no MakerWorld ↗</a><button class="ghost" id="calc-save" type="button">Salvar valores padrão</button></div></section>'+
   '<div class="sec-row"><h2 class="sec">Peças cadastradas</h2><input id="piece-search" type="search" class="piece-search" placeholder="Buscar por nome, material, impressora ou observação" aria-label="Consultar peças"></div><div class="pieces" id="pieces-list">'+(items.length?items.map(pieceRow).join(''):'<p class="muted">Nenhuma peça cadastrada ainda.</p>')+'</div>';
  const paint=()=>{const v=readCalc(),r=pieceCost(v);view.querySelector('#out-custo').textContent=money(r.custo);view.querySelector('#out-preco').textContent=money(r.preco);view.querySelector('#out-lucro').textContent='Lucro por peça: '+money(r.preco-r.custo)};
  view.querySelector('.calc-form').oninput=paint;paint();
@@ -783,7 +784,7 @@ function pieceForm(v){
  modal.innerHTML='<div class="row"><h2>Cadastrar peça</h2>'+closeButton+'</div><form id="piece-form"><div class="form">'+
   '<label>Nome da peça<input name="name" required maxlength="120"></label>'+
   '<label>Imagem da peça<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
-  '<label class="full">Link do arquivo (onde encontramos)<input name="link" type="url" placeholder="https://..."></label>'+
+  '<label class="full">Link do arquivo (cole o link do MakerWorld)<input name="link" type="url" placeholder="https://makerworld.com/..."></label><p class="muted"><a class="mw-link" href="https://makerworld.com/" target="_blank" rel="noopener">Buscar no MakerWorld ↗</a> · depois volte aqui e cole o link.</p>'+
   '<label>Impressora<input name="printer" maxlength="80"></label>'+
   '<label>Material e cor<input name="material" maxlength="80" placeholder="PLA azul"></label>'+
   '<label>Altura de camada<input name="layer" maxlength="20" placeholder="0,2 mm"></label>'+
