@@ -471,9 +471,9 @@ const models={...(dbcache.models?.value||{}),[id]:data};persist('models',models)
  async function refresh(){try{const rows=Object.entries(dbcache.models?.value||{}).map(([id,data])=>({id,data}));list.replaceChildren();for(const row of rows){records.set(row.id,row.data);card(row.id,row.data)}if(!rows.length)list.textContent='Nenhum modelo salvo.'}catch{status.textContent='Falha ao carregar os modelos.'}} input.onchange=async()=>{input.disabled=true;try{for(const file of input.files){const assets=await modelAssets(file).catch(()=>({images:[],description:''}));await save({file,...assets})}status.textContent='Modelos salvos.'}catch{status.textContent='Falha ao salvar. Confira o espaço disponível.'}finally{input.value='';input.disabled=false;refresh()}};refresh()}
 function results(){document.querySelector('#results').innerHTML=table(orders.filter(o=>(!channel||o.channel===channel)&&(!stage||o.status===stage)&&[o.ref,o.product].some(x=>x.toLowerCase().includes(search.trim().toLowerCase()))))}
 function edit(o, clientId, quote){
-const field=(label,name,type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(o?.[name]??(name==='date'?today():''))+'" '+extra+'></label>';
-const select=(label,name,values)=>'<label>'+label+'<select name="'+name+'">'+opts(values,o?.[name]??(name==='channel'&&clientId?'Venda direta':undefined))+'</select></label>';
-modal.innerHTML='<div class="row"><h2>'+(o?'Editar pedido':'Novo Pedido')+'</h2><button type="button" data-close aria-label="Fechar">✕</button></div><form id="orderform"><div class="form">'+'<label>Número do pedido<input readonly value="'+esc(o?.ref??'Automático ao salvar')+'"></label>'+select('Canal','channel',channels)+'<label id="customer-field">Cliente cadastrado<select name="clientId"><option value="">Selecione um cliente</option>'+clients.map(c=>'<option value="'+c.id+'"'+(c.id===(o?.clientId??clientId)?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><small>Cadastre novos contatos na aba Clientes.</small></label>'+field('Produto / descrição','product','text','required maxlength="150"')+field('Quantidade','qty','number','required min="1" step="1"')+field('Data da venda','date','date','required')+field('Prazo de postagem ou entrega','due','date')+field('Valor antes do cupom (R$)','total','number','required min="0" step="0.01"')+field('Taxas e outros descontos (R$)','fees','number','min="0" step="0.01"')+field('Custos diretos (R$)','cost','number','min="0" step="0.01"')+select('Etapa','status',stages)+select('Nota fiscal','nf',fiscal)+field('Número ou referência da NF','nfRef','text','maxlength="80"')+field('Ponto de coleta','point','text','maxlength="100"')+'<label><span>Etiqueta de envio oficial</span><span><input name="official" type="checkbox" '+(o?.official?'checked':'')+'> Conferida</span></label></div><p class="muted">Registre aqui a NF emitida no seu emissor e a conferência da etiqueta obtida no canal.</p><p id="error" role="alert"></p><div class="actions"><button class="primary">Salvar pedido</button>'+(o?'<button type="button" data-label="'+o.id+'">Etiqueta interna</button>':'')+'</div></form>';
+const field=(label,name,type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(o?.[name]??(name==='date'?today():name==='due'?today(10):''))+'" '+extra+'></label>';
+const select=(label,name,values)=>'<label>'+label+'<select name="'+name+'">'+opts(values,o?.[name]??(name==='channel'?'Venda direta':undefined))+'</select></label>';
+modal.innerHTML='<div class="row"><h2>'+(o?'Editar pedido':'Novo Pedido')+'</h2><button type="button" data-close aria-label="Fechar">✕</button></div><form id="orderform"><div class="form">'+select('Canal','channel',channels)+'<label id="customer-field">Cliente cadastrado<select name="clientId"><option value="">Selecione um cliente</option>'+clients.map(c=>'<option value="'+c.id+'"'+(c.id===(o?.clientId??clientId)?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><small>Cadastre novos contatos na aba Clientes.</small></label>'+'<div class="full items-box"><strong>Produtos do pedido</strong><table class="items"><thead><tr><th>Qtd</th><th>Produto</th><th>Valor (R$)</th><th></th></tr></thead><tbody id="items-body"></tbody></table><button type="button" id="add-item">＋ Adicionar produto</button></div><input type="hidden" name="product"><input type="hidden" name="qty">'+field('Data da venda','date','date','required')+field('Prazo de postagem ou entrega','due','date')+field('Valor da venda (R$)','total','number','readonly min="0" step="0.01"')+field('Desconto (R$)','discount','number','min="0" step="0.01"')+field('Taxas de venda (R$)','fees','number','min="0" step="0.01"')+field('Custos diretos (R$)','cost','number','min="0" step="0.01"')+select('Etapa','status',stages)+select('Nota fiscal','nf',fiscal)+field('Número ou referência da NF','nfRef','text','maxlength="80"')+field('Endereço de envio','point','text','maxlength="100"')+'<label><span>Etiqueta de envio oficial</span><span><input name="official" type="checkbox" '+(o?.official?'checked':'')+'> Conferida</span></label></div><p class="muted">Registre aqui a NF emitida no seu emissor e a conferência da etiqueta obtida no canal.</p><p id="error" role="alert"></p><div class="actions"><button class="primary">Salvar pedido</button>'+(o?'<button type="button" data-label="'+o.id+'">Etiqueta interna</button>':'')+'</div></form>';
 const orderForm=modal.querySelector('form');
 if(o){
  const remove=document.createElement('button');
@@ -495,19 +495,25 @@ const contact=()=>clients.find(c=>c.id===f.clientId.value);
 const couponValid=()=>birthdayMonth(contact(),f.date.value);
 let lastKey='';
 function previewOrder(){
+ const its=itemsFrom();f.total.value=roundMoney(sum(its,i=>i.valor));f.qty.value=sum(its,i=>i.qty);f.product.value=its.map(i=>i.qty+'x '+i.produto).join(' + ');
  const eligible=couponValid(),key=f.clientId.value+'|'+eligible;
  if(key!==lastKey){toggle.checked=eligible&&(lastKey?true:(o?Boolean(o.birthdayCoupon):quote?quote.coupon:true));lastKey=key}
  toggle.disabled=!eligible;
- const amount=Number(f.total.value),discount=eligible&&toggle.checked?roundMoney(amount*.1):0,total=roundMoney(amount-discount);
+ const gross=Number(f.total.value),manual=Math.min(Number(f.discount.value)||0,gross),base=roundMoney(gross-manual),discount=eligible&&toggle.checked?roundMoney(base*.1):0,total=roundMoney(base-discount);
  if(quote && f.fees.dataset.manual!=='yes')f.fees.value=roundMoney(total*quote.result.feeRate/100);
  modal.querySelector('.contact-phone').textContent='Telefone: '+(contact()?.phone||'—');
- modal.querySelector('.coupon-total').textContent='Desconto: '+money(discount)+' · Total da venda: '+money(total)+' · Saldo após taxas e custos: '+money(total-Number(f.fees.value)-Number(f.cost.value));
+ modal.querySelector('.coupon-total').textContent='Desconto: '+money(manual+discount)+' · Total da venda: '+money(total)+' · Saldo após taxas e custos: '+money(total-Number(f.fees.value)-Number(f.cost.value));
 }
 f.fees.addEventListener('input',()=>{f.fees.dataset.manual='yes'});
-orderForm.addEventListener('input',previewOrder);orderForm.addEventListener('change',previewOrder);previewOrder();
+initItems(o,quote);
+const advanced=['cost','status','nf','nfRef','official'];
+const syncAdvanced=()=>{const direta=f.channel.value==='Venda direta';for(const n of advanced)orderForm.querySelector('[name="'+n+'"]').closest('label').hidden=direta};
+f.date.addEventListener('change',()=>{if(!o)f.due.value=addDays(f.date.value,10)});
+orderForm.addEventListener('input',previewOrder);orderForm.addEventListener('change',previewOrder);orderForm.addEventListener('change',syncAdvanced);
+syncAdvanced();previewOrder();
 
-orderForm.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));const error=modal.querySelector('#error');for(const k of ['product','nfRef','point'])data[k]=data[k].trim();
-if(!data.product){error.textContent='Informe a descrição do produto.';return}
+orderForm.onsubmit=async e=>{e.preventDefault();previewOrder();const data=Object.fromEntries(new FormData(e.target));const error=modal.querySelector('#error');for(const k of ['product','nfRef','point'])data[k]=data[k].trim();
+if(!itemsFrom().length||itemsFrom().some(i=>!i.produto)){error.textContent='Adicione os produtos, cada um com nome e valor.';return}
 data.ref=o?.ref??String(1+Math.max(orders.length,...orders.map(x=>/^\d{1,12}$/.test(x.ref)?Number(x.ref):0)));
 if((data.clientId||!o||o.clientId||data.channel==='Venda direta')&&!clients.some(c=>c.id===data.clientId)){error.textContent='Selecione um cliente cadastrado.';return}
 if(!data.clientId && o?.buyerName)data.buyerName=o.buyerName;
@@ -515,17 +521,68 @@ data.official=data.official==='on';
 if(data.nf===fiscal[1]&&!data.nfRef){error.textContent='Informe a referência da nota fiscal emitida.';return}
 if(['Postado','Concluído'].includes(data.status)&&data.channel!=='Venda direta'&&(data.nf!==fiscal[1]||!data.official)){error.textContent='Para marcar como postado, registre a NF e confira a etiqueta oficial.';return}
 for(const k of ['qty','total','fees','cost'])data[k]=Number(data[k]);
-const applied=couponValid()&&toggle.checked;data.beforeCoupon=data.total;data.birthdayCoupon=applied;data.discountAmount=applied?roundMoney(data.total*0.10):0;data.total=roundMoney(data.total-data.discountAmount);data.quoteId=quote?.id??o?.quoteId;
+const applied=couponValid()&&toggle.checked;const gross=data.total,manual=Math.min(Number(data.discount)||0,gross),base=roundMoney(gross-manual);data.manualDiscount=manual;data.beforeCoupon=base;data.birthdayCoupon=applied;data.discountAmount=applied?roundMoney(base*0.10):0;data.total=roundMoney(base-data.discountAmount);data.items=itemsFrom();data.quoteId=quote?.id??o?.quoteId;
 const item={...data,material:specs.material,colorMode:specs.colorMode,colors:specs.colors,id:o?.id??idFor(),demo:o?.demo??false};
 if(!await orderPhoto.attach(item))return;
-if(save(o?orders.map(x=>x.id===o.id?item:x):[item,...orders])){modal.close();render()}};
+if(save(o?orders.map(x=>x.id===o.id?item:x):[item,...orders])){modal.close();render();if(!o)orderNote(item.id)}};
 modal.showModal();
+}
+const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const pixKey=()=>dbcache.config?.value?.pix||'';
+function itemRow(i={}){const tr=document.createElement('tr');tr.innerHTML='<td><input name="itemQty" type="number" min="1" step="1" style="width:70px" value="'+esc(i.qty??1)+'"></td><td><input name="itemName" maxlength="150" style="width:100%" value="'+esc(i.produto??'')+'"></td><td><input name="itemValue" type="number" min="0" step="0.01" style="width:110px" value="'+esc(i.valor??'')+'"></td><td><button type="button" data-remove-item>✕</button></td>';return tr}
+function itemsFrom(){return [...modal.querySelectorAll('#items-body tr')].map(tr=>({qty:Number(tr.querySelector('[name=itemQty]').value)||0,produto:tr.querySelector('[name=itemName]').value.trim(),valor:Number(tr.querySelector('[name=itemValue]').value)||0})).filter(i=>i.produto||i.valor)}
+function initItems(o,quote){
+ const body=modal.querySelector('#items-body');
+ const seed=quote?[{qty:quote.v.units,produto:quote.product,valor:quote.result.baseTotal}]:(o?.items?.length?o.items:(o?[{qty:o.qty,produto:o.product,valor:o.beforeCoupon??o.total}]:[{qty:1,produto:'',valor:''}]));
+ seed.forEach(i=>body.append(itemRow(i)));
+ modal.querySelector('#add-item').onclick=()=>{body.append(itemRow({}));previewOrder()};
+ body.onclick=e=>{const b=e.target.closest('[data-remove-item]');if(b){b.closest('tr').remove();previewOrder()}};
+}
+function startOrder(){
+ modal.innerHTML='<div class="row"><h2>Novo pedido</h2>'+closeButton+'</div><p>O cliente já está cadastrado?</p><label>Buscar cliente<input id="client-search" placeholder="Nome ou telefone"></label><div id="client-results"></div><div class="actions"><button class="primary" id="new-client">＋ Cadastrar novo cliente</button></div>';
+ const box=modal.querySelector('#client-results'),input=modal.querySelector('#client-search');
+ const paint=()=>{const q=searchable(input.value);const found=clients.filter(c=>searchable(c.name,c.phone||'').includes(q)).slice(0,30);box.innerHTML=found.length?found.map(c=>'<div class="job row"><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.phone||'')+'</small></div><button class="primary" data-pick="'+c.id+'">Novo pedido</button></div>').join(''):'<p class="muted">Nenhum cliente encontrado.</p>'};
+ input.oninput=paint;paint();
+ box.onclick=e=>{const b=e.target.closest('[data-pick]');if(b)edit(undefined,b.dataset.pick)};
+ modal.querySelector('#new-client').onclick=()=>quickClient();
+ modal.showModal();
+}
+function quickClient(){
+ modal.innerHTML='<div class="row"><h2>Novo cliente</h2>'+closeButton+'</div><form><div class="form">'+localField('Nome','name','','text','required maxlength="100"')+localField('Telefone / WhatsApp','phone','','tel','maxlength="40"')+localField('Data de nascimento','birthDate','','date','max="'+today()+'"')+localField('E-mail','email','','email','maxlength="120"')+localField('Observações','note','','text','maxlength="200"')+'</div><p class="muted">Depois de salvar, o pedido já abre para este cliente.</p><p id="error" role="alert"></p><button class="primary">Salvar e criar pedido</button></form>';
+ modal.querySelector('form').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(data))data[k]=data[k].trim();
+  if(!data.name){modal.querySelector('#error').textContent='Informe o nome do cliente.';return}
+  const item={...data,id:idFor()};
+  if(!storeLocal('makers-clients',[item,...clients])){modal.querySelector('#error').textContent='Falha ao salvar o cliente.';return}
+  clients=[item,...clients];edit(undefined,item.id)};
+ modal.showModal();
+}
+function noteText(o){
+ const cl=clients.find(c=>c.id===o.clientId);
+ const items=o.items?.length?o.items:[{qty:o.qty,produto:o.product,valor:o.beforeCoupon??o.total}];
+ return ['Irmãos Makers 3D · Pedido confirmado ✅','Pedido nº '+o.ref+(cl?' · '+cl.name:''),'',
+  ...items.map(i=>'• '+String(i.qty).padStart(2,'0')+' x '+i.produto+' - '+money(i.valor)),'',
+  'TOTAL: '+money(o.beforeCoupon??o.total),
+  ...(o.manualDiscount?['Desconto: - '+money(o.manualDiscount)]:[]),
+  ...(o.birthdayCoupon?['Cupom de aniversário 10%: - '+money(o.discountAmount)]:[]),
+  'Valor final: '+money(o.total),
+  'Prazo de postagem/entrega: '+fmt(o.due),
+  ...(o.point?['Endereço de envio: '+o.point]:[]),
+  '','Pagamento via Pix:',pixKey()||'(informe a chave Pix abaixo)'].join('\n');
+}
+function orderNote(id){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ modal.innerHTML='<div class="row"><h2>Nota do pedido</h2>'+closeButton+'</div><p class="muted">Pedido '+esc(o.ref)+' salvo. Copie ou envie no WhatsApp.</p><textarea id="note-text" rows="18" readonly style="width:100%;font:inherit;color:#111;background:#fff">'+esc(noteText(o))+'</textarea><label>Chave Pix (fica salva)<input id="pix-key" value="'+esc(pixKey())+'"></label><div class="actions"><button class="primary" id="note-copy">Copiar</button><button id="note-wa">Enviar no WhatsApp</button></div><p id="note-msg" class="muted" role="status"></p>';
+ const ta=modal.querySelector('#note-text'),msg=modal.querySelector('#note-msg');
+ modal.querySelector('#note-copy').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);msg.textContent='Nota copiada.'}catch{ta.select();msg.textContent='Selecione o texto e copie.'}};
+ modal.querySelector('#note-wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(ta.value),'_blank');
+ modal.querySelector('#pix-key').oninput=e=>{persist('config',{...(dbcache.config?.value||{}),pix:e.target.value.trim()});ta.value=noteText(o)};
+ modal.showModal();
 }
 function printLabel(o){document.querySelector('#print').innerHTML='<div class="label"><strong>Irmãos Makers 3D · ETIQUETA INTERNA</strong><h1>'+esc(o.ref)+'</h1><p>'+esc(o.product)+' · '+o.qty+' un.</p><p>'+esc(o.channel)+' · Prazo '+fmt(o.due)+'</p><p>Uso interno na oficina'+(o.demo?' · EXEMPLO':'')+'</p></div>';window.print()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.dispatch){const o=orders.find(x=>x.id===d.dispatch);if(o){edit(o);modal.querySelector('[name="status"]').value='Postado'}return}
 if(d.deliver){const o=orders.find(x=>x.id===d.deliver);if(o&&confirm('Confirmar que o pedido '+o.ref+' foi entregue ao cliente?')&&save(orders.map(x=>x.id===o.id?{...x,status:'Concluído'}:x)))render();return}
-if(d.page)go(d.page);if('client' in d)editClient(clients.find(c=>c.id===d.client));if(d.clientOrder)edit(undefined,d.clientOrder);if('investment'in d)editInvestment();if('assumptions'in d)editAssumptions();if('traffic'in d)editTraffic();if('new'in d)edit();if(d.edit)edit(orders.find(o=>o.id===d.edit));if('close'in d)modal.close();if(d.label)printLabel(orders.find(o=>o.id===d.label));if(d.next){const item=orders.find(o=>o.id===d.next);if(save(orders.map(o=>o===item?{...o,status:stages[stages.indexOf(o.status)+1]}:o)))render()}
+if(d.page)go(d.page);if('client' in d)editClient(clients.find(c=>c.id===d.client));if(d.clientOrder)edit(undefined,d.clientOrder);if('investment'in d)editInvestment();if('assumptions'in d)editAssumptions();if('traffic'in d)editTraffic();if('new'in d)startOrder();if(d.edit)edit(orders.find(o=>o.id===d.edit));if('close'in d)modal.close();if(d.label)printLabel(orders.find(o=>o.id===d.label));if(d.next){const item=orders.find(o=>o.id===d.next);if(save(orders.map(o=>o===item?{...o,status:stages[stages.indexOf(o.status)+1]}:o)))render()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='search'){search=e.target.value;results()}});
 document.addEventListener('change',e=>{if(e.target.id==='history-range'){historyRange=e.target.value;document.querySelector('#history-plots').innerHTML=historyPlots(historyRange)}if(e.target.id==='report-month'){reportMonth=e.target.value||today().slice(0,7);render()}if(e.target.id==='report-mode'){reportMode=e.target.value;render()}if(e.target.id==='channel'){channel=e.target.value;results()}if(e.target.id==='stage'){stage=e.target.value;results()}});
