@@ -234,8 +234,10 @@ dialog .actions{margin-top:16px}
 <style id="v10">.m-logo{display:none}@media(max-width:680px){.m-logo{display:block;width:40px;height:40px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 2px 10px rgba(20,50,120,.18);flex:none}aside nav button{min-width:68px;padding:8px 6px}aside nav button i{font-size:22px}aside nav button .lbl{font-size:11px}aside{padding:8px 6px calc(8px + env(safe-area-inset-bottom))}main,body.collapsed main{padding-bottom:100px}}</style>
 <style id="v11">.m-brand{display:none}@keyframes outL{to{opacity:0;transform:translateX(-36px)}}@keyframes outR{to{opacity:0;transform:translateX(36px)}}@keyframes inR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}@keyframes inL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}.slide-out-l{animation:outL .17s ease forwards}.slide-out-r{animation:outR .17s ease forwards}.slide-in-r{animation:inR .26s ease}.slide-in-l{animation:inL .26s ease}@media(max-width:680px){.m-brand{display:block;font-weight:700;color:#0f2a6b;font-size:15px;white-space:nowrap}#section{display:none}}@media(prefers-reduced-motion:reduce){.slide-out-l,.slide-out-r,.slide-in-r,.slide-in-l{animation:none}}</style>
 <style id="v12">@media(max-width:680px){header.topbar{background:linear-gradient(120deg,#0f2a6b,#1d4ed8);border-bottom:0;-webkit-backdrop-filter:none;backdrop-filter:none}.m-brand{color:#fff}.clock,.weather{color:#dbe7ff}.top-eye{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}.top-eye svg{color:#fff}.m-logo{background:#fff}}</style>
-<style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="bloqueio" hidden><div class="bloq-card"><h1>Irmãos Makers 3D</h1><p>Use o Face ID para abrir o CRM.</p><button class="primary" id="bloqueio-btn" type="button">Desbloquear com Face ID</button><button id="bloqueio-sair" type="button">Sair</button></div></div>
+<style id="v13">.login-logo{display:block;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;background:#fff;padding:6px;box-shadow:0 10px 28px rgba(20,50,120,.2)}#login form,#nova-senha form,.bloq-card{animation:fadeUp .5s cubic-bezier(.2,.8,.2,1) both}#login,#nova-senha,#bloqueio{animation:fadeIn .3s ease both}body>aside,body>main{animation:appIn .6s cubic-bezier(.2,.8,.2,1) both}@keyframes fadeUp{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes appIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#login form,#nova-senha form,.bloq-card,#login,#nova-senha,#bloqueio,body>aside,body>main{animation:none}}</style>
+<style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="bloqueio" hidden><div class="bloq-card"><img class="login-logo" alt="Irmãos Makers 3D"><h1>Irmãos Makers 3D</h1><p>Use o Face ID para abrir o CRM.</p><button class="primary" id="bloqueio-btn" type="button">Desbloquear com Face ID</button><button id="bloqueio-sair" type="button">Sair</button></div></div>
 <div id="login" hidden><form>
+<img class="login-logo" alt="Irmãos Makers 3D">
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
 <label>Senha<input name="senha" type="password" required autocomplete="current-password"></label>
@@ -244,6 +246,7 @@ dialog .actions{margin-top:16px}
 <output role="status"></output>
 </form></div>
 <div id="nova-senha" hidden><form>
+<img class="login-logo" alt="Irmãos Makers 3D">
 <h1>Criar nova senha</h1><p>Escolha uma senha com pelo menos 8 caracteres.</p>
 <label>Nova senha<input name="senha" type="password" required minlength="8" autocomplete="new-password"></label>
 <button class="primary" type="submit">Salvar senha</button>
@@ -262,6 +265,7 @@ if(!await entrarOuMostrarLogin())return;
 const dbcache=await carregarDocumentos();
 let escrita=Promise.resolve(), falhou=false;
 async function entrarOuMostrarLogin(){
+ document.querySelectorAll('.login-logo').forEach(i=>{i.src=document.querySelector('#owl-logo').getAttribute('src')});
  const login=document.querySelector('#login'), nova=document.querySelector('#nova-senha');
  const sessao=(await sb.auth.getSession()).data.session;
  function abrirNovaSenha(){
