@@ -211,6 +211,22 @@ dialog .actions{margin-top:16px}
 <style>.ia-box{background:rgba(29,78,216,.06);border-radius:18px;padding:14px 16px;border:1px solid rgba(29,78,216,.12)}.ia-box textarea{width:100%}.ia-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}</style>
 <style>.hero-actions{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;align-items:flex-end}.hero-actions .eye-btn.hero-eye{margin:0}</style>
 <style>.top-eye{padding:6px 9px;display:inline-grid;place-items:center;background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.9)}.top-eye[aria-pressed="true"]{background:rgba(29,78,216,.14)}</style>
+<style id="v9">
+@media(max-width:680px){
+ aside,body.collapsed aside{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;flex-direction:row;align-items:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--glass-borda);background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);z-index:20}
+ aside .logo,aside nav small,aside footer,#menu-toggle{display:none!important}
+ aside nav{display:flex;flex:1;justify-content:space-around;gap:0;overflow-x:auto;margin:0}
+ aside nav button,body.collapsed aside nav button{width:auto;flex:1 0 auto;min-width:56px;flex-direction:column;justify-content:center;gap:2px;padding:6px 4px;margin:0;font-size:10px;line-height:1.1;background:transparent;border-radius:12px}
+ aside nav button i{width:auto;font-size:17px}
+ aside nav button .lbl,body.collapsed .lbl{display:block;font-size:10px;font-weight:600;white-space:nowrap}
+ aside nav button.on{background:rgba(29,78,216,.13)}
+ main,body.collapsed main{margin-left:0!important;padding-bottom:86px}
+ header.topbar{padding:10px 14px;gap:10px}
+ header.topbar #section{font-size:15px}
+ .gsearch{max-width:none;min-width:0;flex:1 1 100%;order:5}
+ .clock,.who{display:none}
+}
+</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="login" hidden><form>
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
