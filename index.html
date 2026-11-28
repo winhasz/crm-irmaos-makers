@@ -792,6 +792,12 @@ function pieceForm(v){
   '<label>Suportes<input name="supports" maxlength="60" placeholder="Sim, em toda a peça"></label>'+
   '<label class="full">Observações da impressão<textarea name="notes" rows="4" maxlength="800" placeholder="Ex.: imprimir deitada, temperatura, velocidade..."></textarea></label>'+
   '</div><p class="muted">Custo: '+money(c.custo)+' · Preço sugerido: '+money(c.preco)+'</p><p id="error" role="alert"></p><button class="primary">Salvar peça</button></form>';
+ const linkInput=modal.querySelector('[name="link"]'),nameInput=modal.querySelector('[name="name"]');
+ linkInput.addEventListener('change',()=>{ // só lê o próprio texto do link; não acessa o site
+  if(nameInput.value.trim())return;
+  const m=linkInput.value.match(/makerworld\.com\/[a-z-]*\/?models\/\d+-([a-z0-9-]+)/i);
+  if(m){nameInput.value=m[1].replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+ });
  modal.querySelector('#piece-form').onsubmit=async e=>{
   e.preventDefault();const f=e.target,err=modal.querySelector('#error'),data=Object.fromEntries(new FormData(f));
   const name=(data.name||'').trim();if(!name){err.textContent='Informe o nome da peça.';return}
