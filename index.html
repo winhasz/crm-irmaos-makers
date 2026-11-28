@@ -184,6 +184,22 @@ dialog .actions{margin-top:16px}
 @media(max-width:800px){.calc-card{grid-template-columns:1fr}.calc-form{grid-template-columns:1fr}}
 </style>
 <style>.sec-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:26px 0 12px}.sec-row .sec{margin:0}.piece-search{width:min(400px,100%)}</style>
+<style id="v6">
+.pieces{display:flex;flex-direction:column;gap:10px}
+.piece-row{display:grid;grid-template-columns:84px 1fr 120px 150px auto;gap:16px;align-items:center;padding:12px 16px;background:var(--glass);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--glass-borda);border-radius:18px;box-shadow:var(--sombra)}
+.pr-img{width:84px;height:84px;border-radius:14px;overflow:hidden;background:rgba(29,78,216,.06);display:grid;place-items:center;font-size:12px;text-align:center}
+.pr-img img{width:100%;height:100%;object-fit:cover}
+.pr-main{display:grid;gap:4px;min-width:0}
+.pr-main strong{color:#0d1b3d}
+.pr-main small{color:#5b6b8f}
+.pr-main .notes{font-size:12px;margin:2px 0 0}
+.pr-main a{font-size:13px;font-weight:600;color:#1d4ed8;text-decoration:none}
+.pr-price{display:grid;gap:2px;text-align:right}
+.pr-price span{font-size:12px;color:#5b6b8f}
+.pr-price b{font-size:15px;color:#0f2a6b}
+.pr-price .big{font-size:18px}
+@media(max-width:700px){.piece-row{grid-template-columns:70px 1fr auto}.pr-img{width:70px;height:70px}.pr-price{text-align:left}.pr-act{grid-column:1/-1}}
+</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="login" hidden><form>
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
@@ -288,7 +304,7 @@ function save(next){try{persist('order',next);orders=dbcache.order.value;return 
 const productionFilters={text:'',channel:''};
 function go(next){page=next;search=channel=stage='';render()}
 function cards(data){return '<div class="cards">'+data.map(([name,val,sub])=>'<div class="card"><span class="muted">'+name+'</span><strong>'+val+'</strong><small>'+sub+'</small></div>').join('')+'</div>'}
-function table(items,finance=false){if(!items.length)return '<p class="muted">Nenhum pedido encontrado.</p>';return '<div class="scroll"><table><thead><tr><th>Pedido / produto</th><th>Canal</th>'+(finance?'<th>Venda</th><th>Taxas</th><th>Custo direto</th><th>Margem estimada</th>':'<th>Etapa</th><th>Prazo de postagem</th><th>Total</th>')+'<th></th></tr></thead><tbody>'+items.map(o=>'<tr><td><strong>'+esc(o.ref)+'</strong><small>'+esc(o.product)+' · '+o.qty+' un.</small></td><td>'+esc(o.channel)+(o.clientId?'<small>'+esc(clients.find(c=>c.id===o.clientId)?.name??'')+'</small>':'')+'</td>'+(finance?'<td>'+money(o.total)+'</td><td>'+money(o.fees)+'</td><td>'+money(o.cost)+'</td><td>'+money(margin(o))+'</td>':'<td>'+pill(o)+'</td><td>'+fmt(o.due)+(urgent(o)?'<small>'+(o.due<today()?'Atrasado':'Vence hoje')+'</small>':'')+'</td><td>'+money(o.total)+'</td>')+'<td><button data-edit="'+o.id+'">Editar pedido</button></td></tr>').join('')+'</tbody></table></div>'}
+function table(items,finance=false){if(!items.length)return '<p class="muted">Nenhum pedido encontrado.</p>';return '<div class="scroll"><table><thead><tr><th>Pedido / produto</th><th>Canal</th>'+(finance?'':'<th>Data do pedido</th>')+(finance?'<th>Venda</th><th>Taxas</th><th>Custo direto</th><th>Margem estimada</th>':'<th>Etapa</th><th>Prazo de postagem</th><th>Total</th>')+'<th></th></tr></thead><tbody>'+items.map(o=>'<tr><td><strong>'+esc(o.ref)+'</strong><small>'+esc(o.product)+' · '+o.qty+' un.</small></td><td>'+esc(o.channel)+(o.clientId?'<small>'+esc(clients.find(c=>c.id===o.clientId)?.name??'')+'</small>':'')+'</td>'+(finance?'':'<td>'+fmt(o.date)+'</td>')+(finance?'<td>'+money(o.total)+'</td><td>'+money(o.fees)+'</td><td>'+money(o.cost)+'</td><td>'+money(margin(o))+'</td>':'<td>'+pill(o)+'</td><td>'+fmt(o.due)+(urgent(o)?'<small>'+(o.due<today()?'Atrasado':'Vence hoje')+'</small>':'')+'</td><td>'+money(o.total)+'</td>')+'<td><button data-edit="'+o.id+'">Editar pedido</button></td></tr>').join('')+'</tbody></table></div>'}
 let historyRange='daily';
 const openingDay=dbcache.inicio?.value||today();if(!dbcache.inicio)persist('inicio',openingDay);
 const dateIndex=d=>Date.parse(d+'T00:00:00Z')/86400000;
@@ -735,24 +751,30 @@ function orderNote(id){
 function calcField(label,id,value,unit){return '<label>'+label+'<span class="unit-field"><input id="calc-'+id+'" type="number" min="0" step="0.01" value="'+value+'"><small>'+unit+'</small></span></label>'}
 function pieceCost(v){const custo=(v.peso/1000)*v.rolo+v.tempo*v.hora+v.embalagem;return {custo,preco:custo*v.multiplicador}}
 function readCalc(){const g=id=>Number(document.querySelector('#calc-'+id)?.value)||0;return {peso:g('peso'),rolo:g('rolo'),tempo:g('tempo'),hora:g('hora'),embalagem:g('embalagem'),multiplicador:g('mult')||1}}
+function pieceRow(p){
+ const link=/^https?:\/\//i.test(p.link||'')?p.link:'';
+ const sub=[p.printer,p.material,p.layer?'camada '+p.layer:'',p.infill?'preench. '+p.infill:''].filter(Boolean).join(' · ');
+ return '<article class="piece-row"><div class="pr-img" data-img="'+esc(p.image||'')+'">'+(p.image?'':'<span class="muted">Sem foto</span>')+'</div><div class="pr-main"><strong>'+esc(p.name)+'</strong><small>'+esc(sub||'Sem configuração de impressão')+'</small>'+(p.notes?'<p class="notes">'+esc(p.notes)+'</p>':'')+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">Arquivo original ↗</a>':'')+'</div><div class="pr-price"><span class="muted">Custo</span><b>'+money(p.custo)+'</b></div><div class="pr-price"><span class="muted">Preço sugerido</span><b class="big">'+money(p.preco)+'</b></div><div class="pr-act"><button data-del-piece="'+esc(p.id)+'">Excluir</button></div></article>';
+}
 function pieceCard(p){
  const link=/^https?:\/\//i.test(p.link||'')?p.link:'';
  const info=[['Impressora',p.printer],['Material e cor',p.material],['Altura de camada',p.layer],['Preenchimento',p.infill],['Suportes',p.supports]].filter(x=>x[1]).map(x=>'<div><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>').join('');
  return '<article class="piece"><div class="piece-img" data-img="'+esc(p.image||'')+'">'+(p.image?'':'<span class="muted">Sem imagem</span>')+'</div><div class="piece-body"><strong>'+esc(p.name)+'</strong><div class="piece-prices"><span>Custo '+money(p.custo)+'</span><b>'+money(p.preco)+'</b></div>'+(info?'<dl>'+info+'</dl>':'')+(p.notes?'<p class="notes">'+esc(p.notes)+'</p>':'')+(link?'<a href="'+esc(link)+'" target="_blank" rel="noopener">Abrir arquivo original ↗</a>':'')+'<div class="actions"><button data-del-piece="'+esc(p.id)+'">Excluir</button></div></div></article>';
 }
+const pageHero=(title,sub)=>'<div class="hero"><div><div class="eyebrow">Irmãos Makers 3D / OPERAÇÃO</div><h1>'+title+'</h1><p>'+sub+'</p></div><div class="hero-owl"><img alt="" src="'+document.querySelector('#owl-logo').getAttribute('src')+'"></div><button class="primary" data-new>＋ Novo pedido</button></div>';
 function renderPieces(){
  const data=loadLocal('makers-pieces',{})||{},items=data.items||[],d={rolo:90,hora:0.6,embalagem:1.5,multiplicador:2,...(data.defaults||{})};
- view.innerHTML=heading('Peças e preço','Calcule o custo de cada peça e cadastre as que forem produzidas.')+
+ view.innerHTML=pageHero('Peças e preço','Calcule o custo de cada peça e cadastre as que forem produzidas.')+
   '<section class="panel calc-card"><div class="calc-form">'+calcField('Peso da peça (g)','peso',30,'g')+calcField('Preço do rolo de 1 kg (R$)','rolo',d.rolo,'R$')+calcField('Tempo de impressão (horas)','tempo',1.5,'h')+calcField('Custo da hora: energia + desgaste (R$)','hora',d.hora,'R$')+calcField('Embalagem por peça (R$)','embalagem',d.embalagem,'R$')+calcField('Multiplicador de venda','mult',d.multiplicador,'×')+'</div>'+
   '<div class="calc-out"><span class="muted">Custo da peça</span><strong id="out-custo">—</strong><span class="muted">Preço sugerido</span><strong id="out-preco" class="big">—</strong><span class="muted" id="out-lucro"></span><button class="primary" id="cadastrar-peca" type="button">＋ Cadastrar esta peça</button><button class="ghost" id="calc-save" type="button">Salvar valores padrão</button></div></section>'+
-  '<div class="sec-row"><h2 class="sec">Peças cadastradas</h2><input id="piece-search" type="search" class="piece-search" placeholder="Buscar por nome, material, impressora ou observação" aria-label="Consultar peças"></div><div class="pieces" id="pieces-list">'+(items.length?items.map(pieceCard).join(''):'<p class="muted">Nenhuma peça cadastrada ainda.</p>')+'</div>';
+  '<div class="sec-row"><h2 class="sec">Peças cadastradas</h2><input id="piece-search" type="search" class="piece-search" placeholder="Buscar por nome, material, impressora ou observação" aria-label="Consultar peças"></div><div class="pieces" id="pieces-list">'+(items.length?items.map(pieceRow).join(''):'<p class="muted">Nenhuma peça cadastrada ainda.</p>')+'</div>';
  const paint=()=>{const v=readCalc(),r=pieceCost(v);view.querySelector('#out-custo').textContent=money(r.custo);view.querySelector('#out-preco').textContent=money(r.preco);view.querySelector('#out-lucro').textContent='Lucro por peça: '+money(r.preco-r.custo)};
  view.querySelector('.calc-form').oninput=paint;paint();
  view.querySelector('#cadastrar-peca').onclick=()=>pieceForm(readCalc());
  view.querySelector('#calc-save').onclick=()=>{const v=readCalc();if(storeLocal('makers-pieces',{...data,defaults:{rolo:v.rolo,hora:v.hora,embalagem:v.embalagem,multiplicador:v.multiplicador}}))render()};
  view.querySelector('#pieces-list').onclick=e=>{const b=e.target.closest('[data-del-piece]');if(!b)return;if(!confirm('Excluir esta peça do catálogo?'))return;storeLocal('makers-pieces',{...data,items:items.filter(x=>x.id!==b.dataset.delPiece)});render()};
  const hydrate=async el=>{const path=el.dataset.img;if(!path)return;try{const blob=await (await object(path)).blob();const img=new Image();img.alt='';img.src=URL.createObjectURL(blob);el.replaceChildren(img)}catch{el.textContent='Imagem indisponível'}};
- const drawList=list=>{const box=view.querySelector('#pieces-list');box.innerHTML=list.length?list.map(pieceCard).join(''):'<p class="muted">Nenhuma peça encontrada.</p>';box.querySelectorAll('[data-img]').forEach(hydrate)};
+ const drawList=list=>{const box=view.querySelector('#pieces-list');box.innerHTML=list.length?list.map(pieceRow).join(''):'<p class="muted">Nenhuma peça encontrada.</p>';box.querySelectorAll('[data-img]').forEach(hydrate)};
  view.querySelector('#piece-search').oninput=e=>{const q=searchable(e.target.value.trim());drawList(q?items.filter(x=>searchable(x.name,x.printer,x.material,x.layer,x.infill,x.supports,x.notes).includes(q)):items)};
  view.querySelectorAll('[data-img]').forEach(hydrate);
 }
