@@ -153,6 +153,7 @@ dialog .actions{margin-top:16px}
 .sucesso p{margin:0;color:#5b6b8f}
 @media(prefers-reduced-motion:reduce){.sucesso .ring,.sucesso .tick{animation:none;stroke-dashoffset:0}}
 </style>
+<style>.pix-box{margin-top:12px;padding:14px 16px;border-radius:18px;background:rgba(29,78,216,.06);border:1px solid rgba(29,78,216,.12)}.pix-box .check{display:flex;align-items:center;gap:8px;font-weight:600;color:#0f2a6b}.pix-box .check input{width:auto}.pix-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.pix-row span{font-weight:600;color:#0d1b3d}#pix-edit-box{margin-top:12px}#pix-edit-box label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#5b6b8f}</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="login" hidden><form>
 <h1>Irmãos Makers 3D</h1><p>Entre com seu e-mail e senha.</p>
 <label>E-mail<input name="email" type="email" required autocomplete="username"></label>
@@ -665,7 +666,7 @@ function quickClient(){
   clients=[item,...clients];edit(undefined,item.id)};
  modal.showModal();
 }
-function noteText(o){
+function noteText(o,incPix=true){
  const cl=clients.find(c=>c.id===o.clientId);
  const items=o.items?.length?o.items:[{qty:o.qty,produto:o.product,valor:o.beforeCoupon??o.total}];
  return ['Irmãos Makers 3D · Pedido confirmado ✅','Pedido nº '+o.ref+(cl?' · '+cl.name:''),'',
@@ -676,7 +677,7 @@ function noteText(o){
   'Valor final: '+money(o.total),
   'Prazo de postagem/entrega: '+fmt(o.due),
   ...(o.point?['Endereço de envio: '+o.point]:[]),
-  '','Pagamento via Pix:',pixKey()||'(informe a chave Pix abaixo)'].join('\n');
+  ...(incPix?['','Pagamento via Pix:',pixKey()||'(sem chave Pix cadastrada)']:[])].join('\n');
 }
 function sucessoPedido(depois){
  const el=document.createElement('div');el.className='sucesso';el.setAttribute('role','status');
@@ -686,11 +687,18 @@ function sucessoPedido(depois){
 }
 function orderNote(id){
  const o=orders.find(x=>x.id===id);if(!o)return;
- modal.innerHTML='<div class="row"><h2>Nota do pedido</h2>'+closeButton+'</div><p class="muted">Pedido '+esc(o.ref)+' salvo. Copie ou envie no WhatsApp.</p><textarea id="note-text" rows="18" readonly style="width:100%;font:inherit;color:#111;background:#fff">'+esc(noteText(o))+'</textarea><label>Chave Pix (fica salva)<input id="pix-key" value="'+esc(pixKey())+'"></label><div class="actions"><button class="primary" id="note-copy">Copiar</button><button id="note-wa">Enviar no WhatsApp</button></div><p id="note-msg" class="muted" role="status"></p>';
- const ta=modal.querySelector('#note-text'),msg=modal.querySelector('#note-msg');
+ modal.innerHTML='<div class="row"><h2>Nota do pedido</h2>'+closeButton+'</div><p class="muted">Pedido '+esc(o.ref)+' salvo. Copie ou envie no WhatsApp.</p><textarea id="note-text" rows="16" readonly style="width:100%;font:inherit;color:#111;background:#fff">'+esc(noteText(o,true))+'</textarea>'+
+  '<div class="pix-box"><label class="check"><input id="pix-inc" type="checkbox" checked> Incluir chave Pix na nota</label><div class="pix-row"><span id="pix-show"></span><button type="button" id="pix-edit">Alterar chave</button></div><div id="pix-edit-box" hidden><label>Nova chave Pix<input id="pix-key" autocomplete="off"></label><div class="actions"><button type="button" class="primary" id="pix-save">Salvar como padrão</button><button type="button" id="pix-cancel">Cancelar</button></div></div></div>'+
+  '<div class="actions"><button class="primary" id="note-copy">Copiar</button><button id="note-wa">Enviar no WhatsApp</button></div><p id="note-msg" class="muted" role="status"></p>';
+ const ta=modal.querySelector('#note-text'),msg=modal.querySelector('#note-msg'),inc=modal.querySelector('#pix-inc'),show=modal.querySelector('#pix-show'),box=modal.querySelector('#pix-edit-box'),key=modal.querySelector('#pix-key');
+ const paintPix=()=>{show.textContent=pixKey()?'Chave: '+pixKey():'Nenhuma chave cadastrada';ta.value=noteText(o,inc.checked)};
+ paintPix();
+ inc.onchange=paintPix;
+ modal.querySelector('#pix-edit').onclick=()=>{key.value=pixKey();box.hidden=false;key.focus()};
+ modal.querySelector('#pix-cancel').onclick=()=>{box.hidden=true};
+ modal.querySelector('#pix-save').onclick=()=>{const v=key.value.trim();if(!v){msg.textContent='Digite a chave Pix.';return}persist('config',{...(dbcache.config?.value||{}),pix:v});box.hidden=true;msg.textContent='Chave Pix salva como padrão.';paintPix()};
  modal.querySelector('#note-copy').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);msg.textContent='Nota copiada.'}catch{ta.select();msg.textContent='Selecione o texto e copie.'}};
  modal.querySelector('#note-wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(ta.value),'_blank');
- modal.querySelector('#pix-key').oninput=e=>{persist('config',{...(dbcache.config?.value||{}),pix:e.target.value.trim()});ta.value=noteText(o)};
  modal.showModal();
 }
 function printLabel(o){document.querySelector('#print').innerHTML='<div class="label"><strong>Irmãos Makers 3D · ETIQUETA INTERNA</strong><h1>'+esc(o.ref)+'</h1><p>'+esc(o.product)+' · '+o.qty+' un.</p><p>'+esc(o.channel)+' · Prazo '+fmt(o.due)+'</p><p>Uso interno na oficina'+(o.demo?' · EXEMPLO':'')+'</p></div>';window.print()}
