@@ -252,6 +252,7 @@ dialog .actions{margin-top:16px}
 <style id="v28">table td:first-child{white-space:normal;min-width:150px}table td:not(:first-child){white-space:nowrap}</style>
 <style id="v29">.modo-escolha{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.ia-drop{border:2px dashed rgba(29,78,216,.35);border-radius:16px;padding:18px;text-align:center;display:grid;gap:8px;background:rgba(29,78,216,.04)}.ia-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}.ia-thumb{position:relative}.ia-thumb img{width:100%;height:96px;object-fit:cover;border-radius:12px}.ia-thumb button{position:absolute;top:4px;right:4px;padding:2px 7px;border-radius:99px}.galeria{margin:4px 0 18px;display:grid;gap:8px}.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.gal-img{width:100%;height:120px;object-fit:cover;border-radius:14px;background:rgba(29,78,216,.06)}</style>
 <style id="v30">.gal-grande{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.gal-grande .gal-img{height:170px}[data-anexos]{background:rgba(29,78,216,.1)}</style>
+<style id="v31">.anexo-add{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:12px;background:rgba(29,78,216,.1);color:#0f2a6b;font-weight:600;cursor:pointer;width:fit-content}#refs-grid .ia-thumb img{height:120px}#refs-grid .ia-thumb button{background:rgba(15,42,107,.85);color:#fff}</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="conta-drawer" hidden><div class="cd-scrim"></div><div class="cd-panel" role="dialog" aria-label="Conta"><div class="cd-head"><img class="login-logo cd-logo" alt="Irmãos Makers 3D"><b>Irmãos Makers 3D</b><small>Conta compartilhada</small></div><div class="cd-tabs"></div><div class="cd-list"><button type="button" data-proxy="faceid">🔐&nbsp; Ativar Face ID</button><button type="button" data-proxy="trocar">🔑&nbsp; Trocar senha</button></div><button type="button" class="cd-sair" data-proxy="sair">⎋&nbsp; Sair</button></div></div>
 <div id="bloqueio" hidden><div class="bloq-card"><img class="login-logo" alt="Irmãos Makers 3D"><h1>Irmãos Makers 3D</h1><p>Use o Face ID para abrir o CRM.</p><button class="primary" id="bloqueio-btn" type="button">Desbloquear com Face ID</button><button id="bloqueio-sair" type="button">Sair</button></div></div>
 <div id="login" hidden><form>
@@ -742,7 +743,13 @@ function previewOrder(){
 f.fees.addEventListener('input',()=>{f.fees.dataset.manual='yes'});
 initItems(o,quote);
 if(!o&&rascunhoIA){const f0=modal.querySelector('form');modal.querySelector('.row').insertAdjacentHTML('afterend','<p class="notice">Rascunho gerado pela IA: confira os dados antes de salvar.</p>');if(/^\d{4}-\d{2}-\d{2}$/.test(rascunhoIA.prazo||''))f0.due.value=rascunhoIA.prazo;if(rascunhoIA.endereco)f0.point.value=rascunhoIA.endereco;f0.obs.value=rascunhoIA.observacoes||'';}
-if(o?.referencias?.length)mostrarGaleria(o.referencias);
+modal.dataset.pedidoId=o?.id||'';
+refsEdit=o?[...(o.referencias||[])]:null;refsPendentes=!o?[...(rascunhoIA?.imagens||[])]:[];
+const fotoRef=[...orderForm.querySelectorAll('label')].find(l=>l.textContent.includes('Foto de referência'));
+if(fotoRef){fotoRef.insertAdjacentHTML('beforebegin',criarBoxReferencias());fotoRef.hidden=true}else{modal.querySelector('.row').insertAdjacentHTML('afterend',criarBoxReferencias())}
+modal.querySelector('#refs-file').onchange=e=>adicionarRefs([...e.target.files]);
+modal.querySelector('#refs-grid').onclick=e=>{const b=e.target.closest('[data-rm-ref]');if(!b)return;(refsEdit||refsPendentes).splice(Number(b.dataset.rmRef),1);montarReferencias()};
+montarReferencias();
 const advanced=['cost','status','nf','nfRef','official'];
 const syncAdvanced=()=>{const direta=f.channel.value==='Venda direta';for(const n of advanced)orderForm.querySelector('[name="'+n+'"]').closest('label').hidden=direta};
 f.date.addEventListener('change',()=>{if(!o)f.due.value=addDays(f.date.value,10)});
@@ -761,7 +768,7 @@ for(const k of ['qty','total','fees','cost'])data[k]=Number(data[k]);
 const applied=couponValid()&&toggle.checked;const gross=data.total,manual=Math.min(Number(data.discount)||0,gross),base=roundMoney(gross-manual);data.manualDiscount=manual;data.beforeCoupon=base;data.birthdayCoupon=applied;data.discountAmount=applied?roundMoney(base*0.10):0;data.total=roundMoney(base-data.discountAmount);data.items=itemsFrom();data.quoteId=quote?.id??o?.quoteId;
 const item={...data,material:specs.material,colorMode:specs.colorMode,colors:specs.colors,id:o?.id??idFor(),demo:o?.demo??false};
 if(!await orderPhoto.attach(item))return;
-if(!o&&rascunhoIA?.imagens?.length){item.referencias=[];for(const d of rascunhoIA.imagens){const path='referencias/'+item.id+'/'+crypto.randomUUID()+'.jpg';try{await object(path,dataURLparaBlob(d));item.referencias.push(path)}catch{}}}
+if(o){item.referencias=[...(refsEdit||[])]}else{item.referencias=[];for(const d of refsPendentes){const path='referencias/'+item.id+'/'+crypto.randomUUID()+'.jpg';try{await object(path,dataURLparaBlob(d));item.referencias.push(path)}catch{}}}
 if(save(o?orders.map(x=>x.id===o.id?item:x):[item,...orders])){rascunhoIA=null;modal.close();render();if(!o){avisarNovoPedido(item);sucessoPedido(()=>orderNote(item.id))}}};
 modal.showModal();
 }
@@ -866,6 +873,26 @@ function verAnexos(o){
  modal.innerHTML='<div class="row"><h2>Anexos do pedido nº '+esc(o.ref)+'</h2>'+closeButton+'</div><p class="muted">'+esc(cli)+' · '+esc(o.product||'')+'</p>'+(refs.length?'<div class="gal-grid gal-grande">'+refs.map(p=>'<img data-ref="'+esc(p)+'" alt="Anexo do pedido" class="gal-img">').join('')+'</div>':'<p class="muted">Nenhum anexo neste pedido.</p>');
  modal.querySelectorAll('img[data-ref]').forEach(async el=>{try{el.src=URL.createObjectURL(await (await object(el.dataset.ref)).blob())}catch{el.alt='Imagem indisponível'}});
  modal.showModal();
+}
+function criarBoxReferencias(){
+ return '<section class="galeria" id="refs-box"><strong>Fotos de referência</strong><div class="gal-grid" id="refs-grid"></div><label class="anexo-add">+ Adicionar fotos<input type="file" id="refs-file" accept="image/*" multiple hidden></label></section>';
+}
+function montarReferencias(){
+ const grid=modal.querySelector('#refs-grid');if(!grid)return;
+ const itens=refsEdit?refsEdit.map(v=>({path:v})):refsPendentes.map(v=>({src:v}));
+ grid.innerHTML=itens.length?itens.map((it,i)=>'<div class="ia-thumb"><img '+(it.path?'data-ref="'+esc(it.path)+'"':'src="'+it.src+'"')+' alt="Foto de referência" class="gal-img"><button type="button" data-rm-ref="'+i+'" aria-label="Remover foto">✕</button></div>').join(''):'<p class="muted">Nenhuma foto de referência.</p>';
+ grid.querySelectorAll('img[data-ref]').forEach(async el=>{try{el.src=URL.createObjectURL(await (await object(el.dataset.ref)).blob())}catch{el.alt='Imagem indisponível'}});
+}
+async function adicionarRefs(files){
+ for(const f of files){
+  if(!f.type.startsWith('image/'))continue;
+  try{
+   const d=await reduzirImagem(f);
+   if(refsEdit){const path='referencias/'+modal.dataset.pedidoId+'/'+crypto.randomUUID()+'.jpg';await object(path,dataURLparaBlob(d));refsEdit.push(path)}
+   else refsPendentes.push(d);
+  }catch{}
+ }
+ montarReferencias();
 }
 function sucessoPedido(depois){
  const el=document.createElement('div');el.className='sucesso';el.setAttribute('role','status');
@@ -1136,7 +1163,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{const an=e.target.closest('[data-anexos]');if(an){const o=orders.find(x=>x.id===an.dataset.anexos);if(o)verAnexos(o);return}if(e.target.closest('button,a,input,select,textarea'))return;const cd=e.target.closest('[data-card]');if(!cd)return;const o=orders.find(x=>x.id===cd.dataset.card);if(o)edit(o)});
 document.body.classList.toggle('hide-values',localStorage.getItem('crm-hide')==='1');
-let iaUltimo=null;let rascunhoIA=null;let iaImgs=[];
+let iaUltimo=null;let rascunhoIA=null;let iaImgs=[];let refsEdit=null;let refsPendentes=[];
 document.querySelector('#m-logo').src=document.querySelector('#owl-logo').getAttribute('src');
 const pageOrder=[...document.querySelectorAll('nav button[data-page]')].map(b=>b.dataset.page);
 const mainEl=document.querySelector('main');let swX=0,swY=0;
