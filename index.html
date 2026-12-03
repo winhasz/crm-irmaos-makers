@@ -250,6 +250,7 @@ dialog .actions{margin-top:16px}
 <style id="v26">@media(max-width:680px){dialog table.items tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px}dialog table.items td{min-width:0}dialog table.items td:nth-child(2){order:-1;grid-column:1/-1}dialog table.items input{box-sizing:border-box;min-width:0;max-width:100%}dialog table.items td:nth-child(2) input{width:100%!important}}</style>
 <style id="v27">table{font-size:14px!important;line-height:1.4!important;font-variant-numeric:tabular-nums}table th,table td{font-size:14px!important;line-height:1.4!important;font-weight:400!important;color:#0d1b3d}table th{font-size:12px!important;font-weight:600!important;color:#5b6b8f;text-transform:none}table td strong{font-size:14px!important;font-weight:600!important}table td small{font-size:12px!important;font-weight:400!important;color:#5b6b8f;display:block;margin-top:2px}table td button{font-size:13px!important}</style>
 <style id="v28">table td:first-child{white-space:normal;min-width:150px}table td:not(:first-child){white-space:nowrap}</style>
+<style id="v29">.modo-escolha{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.ia-drop{border:2px dashed rgba(29,78,216,.35);border-radius:16px;padding:18px;text-align:center;display:grid;gap:8px;background:rgba(29,78,216,.04)}.ia-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}.ia-thumb{position:relative}.ia-thumb img{width:100%;height:96px;object-fit:cover;border-radius:12px}.ia-thumb button{position:absolute;top:4px;right:4px;padding:2px 7px;border-radius:99px}.galeria{margin:4px 0 18px;display:grid;gap:8px}.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.gal-img{width:100%;height:120px;object-fit:cover;border-radius:14px;background:rgba(29,78,216,.06)}</style>
 <style>#login,#nova-senha{position:fixed;inset:0;z-index:9;background:#fff7f2;display:grid;place-items:center;padding:20px}#login[hidden],#nova-senha[hidden]{display:none}#login form,#nova-senha form{background:#fff;border:1px solid #f0dcd1;border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:12px}#login label,#nova-senha label{display:grid;gap:5px;font-size:13px}#login input,#nova-senha input{width:100%;font-size:16px}#login h1,#nova-senha h1{font-size:22px;margin:0}#login p,#nova-senha p{margin:0;color:#6f5146;font-size:13px}#login output,#nova-senha output{color:#96382a;font-size:13px}</style><div id="conta-drawer" hidden><div class="cd-scrim"></div><div class="cd-panel" role="dialog" aria-label="Conta"><div class="cd-head"><img class="login-logo cd-logo" alt="Irmãos Makers 3D"><b>Irmãos Makers 3D</b><small>Conta compartilhada</small></div><div class="cd-tabs"></div><div class="cd-list"><button type="button" data-proxy="faceid">🔐&nbsp; Ativar Face ID</button><button type="button" data-proxy="trocar">🔑&nbsp; Trocar senha</button></div><button type="button" class="cd-sair" data-proxy="sair">⎋&nbsp; Sair</button></div></div>
 <div id="bloqueio" hidden><div class="bloq-card"><img class="login-logo" alt="Irmãos Makers 3D"><h1>Irmãos Makers 3D</h1><p>Use o Face ID para abrir o CRM.</p><button class="primary" id="bloqueio-btn" type="button">Desbloquear com Face ID</button><button id="bloqueio-sair" type="button">Sair</button></div></div>
 <div id="login" hidden><form>
@@ -705,7 +706,7 @@ function results(){const list=orders.filter(o=>(!channel||o.channel===channel)&&
 function edit(o, clientId, quote){
 const field=(label,name,type='text',extra='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(o?.[name]??(name==='date'?today():name==='due'?today(10):''))+'" '+extra+'></label>';
 const select=(label,name,values)=>'<label>'+label+'<select name="'+name+'">'+opts(values,o?.[name]??(name==='channel'?'Venda direta':undefined))+'</select></label>';
-modal.innerHTML='<div class="row"><h2>'+(o?'Editar pedido':'Novo Pedido')+'</h2><button type="button" data-close aria-label="Fechar">✕</button></div><form id="orderform"><div class="form">'+select('Canal','channel',channels)+'<label id="customer-field">Cliente cadastrado<select name="clientId"><option value="">Selecione um cliente</option>'+clients.map(c=>'<option value="'+c.id+'"'+(c.id===(o?.clientId??clientId)?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><small>Cadastre novos contatos na aba Clientes.</small></label>'+'<div class="full items-box"><strong>Produtos do pedido</strong><table class="items"><thead><tr><th>Qtd</th><th>Produto</th><th>Valor (R$)</th><th></th></tr></thead><tbody id="items-body"></tbody></table><button type="button" id="add-item">＋ Adicionar produto</button></div><input type="hidden" name="product"><input type="hidden" name="qty">'+field('Data da venda','date','date','required')+field('Prazo de postagem ou entrega','due','date')+field('Valor da venda (R$)','total','number','readonly min="0" step="0.01"')+field('Desconto (R$)','discount','number','min="0" step="0.01"')+field('Taxas de venda (R$)','fees','number','min="0" step="0.01"')+field('Custos diretos (R$)','cost','number','min="0" step="0.01"')+select('Etapa','status',stages)+select('Nota fiscal','nf',fiscal)+field('Número ou referência da NF','nfRef','text','maxlength="80"')+field('Endereço de envio','point','text','maxlength="100"')+'<label><span>Pagamento</span><span><input name="paid" type="checkbox" '+(o?.paid?'checked':'')+'> Já foi pago</span></label>'+'<label><span>Etiqueta de envio oficial</span><span><input name="official" type="checkbox" '+(o?.official?'checked':'')+'> Conferida</span></label></div><p class="muted">Registre aqui a NF emitida no seu emissor e a conferência da etiqueta obtida no canal.</p><p id="error" role="alert"></p><div class="actions"><button class="primary">Salvar pedido</button>'+(o?'<button type="button" data-label="'+o.id+'">Etiqueta interna</button>':'')+'</div></form>';
+modal.innerHTML='<div class="row"><h2>'+(o?'Editar pedido':'Novo Pedido')+'</h2><button type="button" data-close aria-label="Fechar">✕</button></div><form id="orderform"><div class="form">'+select('Canal','channel',channels)+'<label id="customer-field">Cliente cadastrado<select name="clientId"><option value="">Selecione um cliente</option>'+clients.map(c=>'<option value="'+c.id+'"'+(c.id===(o?.clientId??clientId)?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select><small>Cadastre novos contatos na aba Clientes.</small></label>'+'<div class="full items-box"><strong>Produtos do pedido</strong><table class="items"><thead><tr><th>Qtd</th><th>Produto</th><th>Valor (R$)</th><th></th></tr></thead><tbody id="items-body"></tbody></table><button type="button" id="add-item">＋ Adicionar produto</button></div><input type="hidden" name="product"><input type="hidden" name="qty">'+field('Data da venda','date','date','required')+field('Prazo de postagem ou entrega','due','date')+field('Valor da venda (R$)','total','number','readonly min="0" step="0.01"')+field('Desconto (R$)','discount','number','min="0" step="0.01"')+field('Taxas de venda (R$)','fees','number','min="0" step="0.01"')+field('Custos diretos (R$)','cost','number','min="0" step="0.01"')+select('Etapa','status',stages)+select('Nota fiscal','nf',fiscal)+field('Número ou referência da NF','nfRef','text','maxlength="80"')+field('Endereço de envio','point','text','maxlength="100"')+'<label class="full">Observações<textarea name="obs" rows="2" maxlength="600">'+esc(o?.obs??'')+'</textarea></label>'+'<label><span>Pagamento</span><span><input name="paid" type="checkbox" '+(o?.paid?'checked':'')+'> Já foi pago</span></label>'+'<label><span>Etiqueta de envio oficial</span><span><input name="official" type="checkbox" '+(o?.official?'checked':'')+'> Conferida</span></label></div><p class="muted">Registre aqui a NF emitida no seu emissor e a conferência da etiqueta obtida no canal.</p><p id="error" role="alert"></p><div class="actions"><button class="primary">Salvar pedido</button>'+(o?'<button type="button" data-label="'+o.id+'">Etiqueta interna</button>':'')+'</div></form>';
 if(o)modal.querySelector('.row').insertAdjacentHTML('afterend',journeyHTML(o));
 const orderForm=modal.querySelector('form');
 if(o){
@@ -739,6 +740,8 @@ function previewOrder(){
 }
 f.fees.addEventListener('input',()=>{f.fees.dataset.manual='yes'});
 initItems(o,quote);
+if(!o&&rascunhoIA){const f0=modal.querySelector('form');modal.querySelector('.row').insertAdjacentHTML('afterend','<p class="notice">Rascunho gerado pela IA: confira os dados antes de salvar.</p>');if(/^\d{4}-\d{2}-\d{2}$/.test(rascunhoIA.prazo||''))f0.due.value=rascunhoIA.prazo;if(rascunhoIA.endereco)f0.point.value=rascunhoIA.endereco;f0.obs.value=rascunhoIA.observacoes||'';}
+if(o?.referencias?.length)mostrarGaleria(o.referencias);
 const advanced=['cost','status','nf','nfRef','official'];
 const syncAdvanced=()=>{const direta=f.channel.value==='Venda direta';for(const n of advanced)orderForm.querySelector('[name="'+n+'"]').closest('label').hidden=direta};
 f.date.addEventListener('change',()=>{if(!o)f.due.value=addDays(f.date.value,10)});
@@ -757,7 +760,8 @@ for(const k of ['qty','total','fees','cost'])data[k]=Number(data[k]);
 const applied=couponValid()&&toggle.checked;const gross=data.total,manual=Math.min(Number(data.discount)||0,gross),base=roundMoney(gross-manual);data.manualDiscount=manual;data.beforeCoupon=base;data.birthdayCoupon=applied;data.discountAmount=applied?roundMoney(base*0.10):0;data.total=roundMoney(base-data.discountAmount);data.items=itemsFrom();data.quoteId=quote?.id??o?.quoteId;
 const item={...data,material:specs.material,colorMode:specs.colorMode,colors:specs.colors,id:o?.id??idFor(),demo:o?.demo??false};
 if(!await orderPhoto.attach(item))return;
-if(save(o?orders.map(x=>x.id===o.id?item:x):[item,...orders])){modal.close();render();if(!o){avisarNovoPedido(item);sucessoPedido(()=>orderNote(item.id))}}};
+if(!o&&rascunhoIA?.imagens?.length){item.referencias=[];for(const d of rascunhoIA.imagens){const path='referencias/'+item.id+'/'+crypto.randomUUID()+'.jpg';try{await object(path,dataURLparaBlob(d));item.referencias.push(path)}catch{}}}
+if(save(o?orders.map(x=>x.id===o.id?item:x):[item,...orders])){rascunhoIA=null;modal.close();render();if(!o){avisarNovoPedido(item);sucessoPedido(()=>orderNote(item.id))}}};
 modal.showModal();
 }
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
@@ -766,12 +770,12 @@ function itemRow(i={}){const tr=document.createElement('tr');tr.innerHTML='<td><
 function itemsFrom(){return [...modal.querySelectorAll('#items-body tr')].map(tr=>({qty:Number(tr.querySelector('[name=itemQty]').value)||0,produto:tr.querySelector('[name=itemName]').value.trim(),valor:Number(tr.querySelector('[name=itemValue]').value)||0})).filter(i=>i.produto||i.valor)}
 function initItems(o,quote){
  const body=modal.querySelector('#items-body');
- const seed=quote?[{qty:quote.v.units,produto:quote.product,valor:quote.result.baseTotal}]:(o?.items?.length?o.items:(o?[{qty:o.qty,produto:o.product,valor:o.beforeCoupon??o.total}]:[{qty:1,produto:'',valor:''}]));
+ const seed=quote?[{qty:quote.v.units,produto:quote.product,valor:quote.result.baseTotal}]:(o?.items?.length?o.items:(o?[{qty:o.qty,produto:o.product,valor:o.beforeCoupon??o.total}]:(rascunhoIA?.produtos?.length?rascunhoIA.produtos.map(p=>({qty:Number(p.qtd)||1,produto:p.nome||'',valor:p.valor??''})):[{qty:1,produto:'',valor:''}])));
  seed.forEach(i=>body.append(itemRow(i)));
  modal.querySelector('#add-item').onclick=()=>{body.append(itemRow({}));previewOrder()};
  body.onclick=e=>{const b=e.target.closest('[data-remove-item]');if(b){b.closest('tr').remove();previewOrder()}};
 }
-function startOrder(){
+function clientePicker(){
  modal.innerHTML='<div class="row"><h2>Novo pedido</h2>'+closeButton+'</div><p>O cliente já está cadastrado?</p><label>Buscar cliente<input id="client-search" placeholder="Nome ou telefone"></label><div id="client-results"></div><div class="actions"><button class="primary" id="new-client">＋ Cadastrar novo cliente</button></div>';
  const box=modal.querySelector('#client-results'),input=modal.querySelector('#client-search');
  const paint=()=>{const q=searchable(input.value);const found=clients.filter(c=>searchable(c.name,c.phone||'').includes(q)).slice(0,30);box.innerHTML=found.length?found.map(c=>'<div class="job row"><div><strong>'+esc(c.name)+'</strong><small>'+esc(c.phone||'')+'</small></div><button class="primary" data-pick="'+c.id+'">Novo pedido</button></div>').join(''):'<p class="muted">Nenhum cliente encontrado.</p>'};
@@ -780,8 +784,8 @@ function startOrder(){
  modal.querySelector('#new-client').onclick=()=>quickClient();
  modal.showModal();
 }
-function quickClient(){
- modal.innerHTML='<div class="row"><h2>Novo cliente</h2>'+closeButton+'</div><form><div class="form">'+localField('Nome','name','','text','required maxlength="100"')+localField('Telefone / WhatsApp','phone','','tel','maxlength="40"')+localField('Data de nascimento','birthDate','','date','max="'+today()+'"')+localField('E-mail','email','','email','maxlength="120"')+localField('Observações','note','','text','maxlength="200"')+'</div><p class="muted">Depois de salvar, o pedido já abre para este cliente.</p><p id="error" role="alert"></p><button class="primary">Salvar e criar pedido</button></form>';
+function quickClient(pre={}){
+ modal.innerHTML='<div class="row"><h2>Novo cliente</h2>'+closeButton+'</div><form><div class="form">'+localField('Nome','name',pre.name||'','text','required maxlength="100"')+localField('Telefone / WhatsApp','phone',pre.phone||'','tel','maxlength="40"')+localField('Data de nascimento','birthDate','','date','max="'+today()+'"')+localField('E-mail','email','','email','maxlength="120"')+localField('Observações','note','','text','maxlength="200"')+'</div><p class="muted">Depois de salvar, o pedido já abre para este cliente.</p><p id="error" role="alert"></p><button class="primary">Salvar e criar pedido</button></form>';
  modal.querySelector('form').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(data))data[k]=data[k].trim();
   if(!data.name){modal.querySelector('#error').textContent='Informe o nome do cliente.';return}
   const item={...data,id:idFor()};
@@ -809,6 +813,51 @@ async function avisarNovoPedido(item){
   if(!session)return;
   await fetch(SUPABASE_URL+'/functions/v1/aviso-novo-pedido',{method:'POST',headers:{apikey:SUPABASE_KEY,authorization:'Bearer '+session.access_token,'content-type':'application/json'},body:JSON.stringify({ref:n.ref,cliente:n.buyerName||(clients.find(c=>c.id===n.clientId)?.name||''),produto:n.product,total:n.total,etapa:n.status,prazo:n.due?fmt(n.due):'',origem:n.channel})});
  }catch{}
+}
+function startOrder(){rascunhoIA=null;modal.innerHTML='<div class="row"><h2>Novo pedido</h2>'+closeButton+'</div><p class="muted">Como você quer cadastrar?</p><div class="modo-escolha"><button class="primary" id="modo-manual" type="button">✍️ Cadastro manual</button><button id="modo-ia" type="button">✨ Com IA</button></div>';modal.querySelector('#modo-manual').onclick=()=>clientePicker();modal.querySelector('#modo-ia').onclick=()=>iaPedido();modal.showModal()}
+function reduzirImagem(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',0.82))};img.onerror=()=>rej(Error('imagem'));img.src=URL.createObjectURL(file)})}
+function dataURLparaBlob(d){const b=d.split(',')[1];const bin=atob(b);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:'image/jpeg'})}
+function iaPedido(){
+ iaImgs=[];
+ modal.innerHTML='<div class="row"><h2>Cadastrar com IA</h2>'+closeButton+'</div><p class="muted">Escreva ou cole o pedido. Pode colar prints da conversa com o cliente (Cmd + V), arrastar imagens ou escolher arquivos.</p>'
+  +'<label>Texto do pedido<textarea id="ia-texto" rows="6" placeholder="Ex.: Maria quer 3 porta-retratos de Natal para entregar até dia 12. Endereço: ..."></textarea></label>'
+  +'<div id="ia-drop" class="ia-drop"><span>Arraste imagens aqui, cole com Cmd + V ou</span><button type="button" id="ia-escolher">escolher arquivos</button><input type="file" id="ia-file" accept="image/*" multiple hidden></div>'
+  +'<div id="ia-thumbs" class="ia-thumbs"></div><p id="ia-msg" class="muted" role="status"></p>'
+  +'<div class="actions"><button class="primary" id="ia-gerar" type="button">✨ Gerar rascunho</button><button type="button" id="ia-manual">Cadastro manual</button></div>';
+ const msg=modal.querySelector('#ia-msg');
+ const desenharThumbs=()=>{modal.querySelector('#ia-thumbs').innerHTML=iaImgs.map((d,i)=>'<div class="ia-thumb"><img src="'+d+'" alt=""><button type="button" data-rm="'+i+'" aria-label="Remover imagem">✕</button></div>').join('')};
+ const addFiles=async files=>{for(const f of files){if(!f.type.startsWith('image/'))continue;try{iaImgs.push(await reduzirImagem(f))}catch{msg.textContent='Não consegui abrir uma das imagens.'}}desenharThumbs()};
+ modal.onpaste=e=>{const its=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/'));if(!its.length)return;e.preventDefault();addFiles(its.map(i=>i.getAsFile()).filter(Boolean))};
+ const drop=modal.querySelector('#ia-drop');
+ drop.ondragover=e=>e.preventDefault();
+ drop.ondrop=e=>{e.preventDefault();addFiles([...e.dataTransfer.files])};
+ modal.querySelector('#ia-escolher').onclick=()=>modal.querySelector('#ia-file').click();
+ modal.querySelector('#ia-file').onchange=e=>addFiles([...e.target.files]);
+ modal.querySelector('#ia-thumbs').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;iaImgs.splice(Number(b.dataset.rm),1);desenharThumbs()};
+ modal.querySelector('#ia-manual').onclick=()=>clientePicker();
+ modal.querySelector('#ia-gerar').onclick=()=>gerarRascunho(modal.querySelector('#ia-texto').value.trim(),msg);
+ modal.showModal();
+}
+async function gerarRascunho(texto,msg){
+ if(texto.length<3&&!iaImgs.length){msg.textContent='Escreva o pedido ou adicione uma imagem.';return}
+ const btn=modal.querySelector('#ia-gerar');
+ msg.textContent='Lendo o pedido com IA…';btn.disabled=true;
+ try{
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)throw Error('Entre novamente no CRM.');
+  const r=await fetch(SUPABASE_URL+'/functions/v1/rascunho-pedido',{method:'POST',headers:{apikey:SUPABASE_KEY,authorization:'Bearer '+session.access_token,'content-type':'application/json'},body:JSON.stringify({texto,imagens:iaImgs,clientes:clients.map(c=>({id:c.id,name:c.name,phone:c.phone||''}))})});
+  const j=await r.json();
+  if(!r.ok)throw Error(j.error||'Não foi possível gerar o rascunho.');
+  rascunhoIA={...j,imagens:[...iaImgs]};
+  const cli=clients.find(c=>c.id===j.cliente_id_existente);
+  if(cli)edit(undefined,cli.id);else quickClient({name:j.cliente_nome||'',phone:j.cliente_telefone||''});
+ }catch(err){msg.textContent=err.message||'Não foi possível gerar o rascunho.';btn.disabled=false}
+}
+function mostrarGaleria(refs){
+ const html='<section class="galeria"><strong>Referências</strong><div class="gal-grid">'+refs.map(p=>'<img data-ref="'+esc(p)+'" alt="Referência do pedido" class="gal-img">').join('')+'</div></section>';
+ const alvo=modal.querySelector('.journey')||modal.querySelector('.row');
+ alvo.insertAdjacentHTML('afterend',html);
+ modal.querySelectorAll('img[data-ref]').forEach(async el=>{try{el.src=URL.createObjectURL(await (await object(el.dataset.ref)).blob())}catch{el.alt='Imagem indisponível'}});
 }
 function sucessoPedido(depois){
  const el=document.createElement('div');el.className='sucesso';el.setAttribute('role','status');
@@ -1079,7 +1128,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;const cd=e.target.closest('[data-card]');if(!cd)return;const o=orders.find(x=>x.id===cd.dataset.card);if(o)edit(o)});
 document.body.classList.toggle('hide-values',localStorage.getItem('crm-hide')==='1');
-let iaUltimo=null;
+let iaUltimo=null;let rascunhoIA=null;let iaImgs=[];
 document.querySelector('#m-logo').src=document.querySelector('#owl-logo').getAttribute('src');
 const pageOrder=[...document.querySelectorAll('nav button[data-page]')].map(b=>b.dataset.page);
 const mainEl=document.querySelector('main');let swX=0,swY=0;
